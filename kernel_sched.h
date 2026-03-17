@@ -101,10 +101,14 @@ typedef struct thread_control_block {
 
 	PCB* owner_pcb; /**< @brief This is null for a free TCB */
 
+	PTCB* ptcb;
+
 	cpu_context_t context; /**< @brief The thread context */
 	Thread_type type; /**< @brief The type of thread */
 	Thread_state state; /**< @brief The state of the thread */
 	Thread_phase phase; /**< @brief The phase of the thread */
+	
+  int priority; /*Higher priority is the constant MAX_QUEUES, and the lowest is 0 so priority is between [0..MAX_QUEUES-1] */
 
 	void (*thread_func)(); /**< @brief The initial function executed by this thread */
 
@@ -130,6 +134,22 @@ typedef struct thread_control_block {
 
 } TCB;
 
+typedef struct process_thread_control_block {
+
+  TCB* tcb; // pointer to tcb.
+  Task task;//The task to execute.
+  int argl ;// the arguments lenght.
+  void* args; // the arguments of task.
+  int exitval; //the exit value of the task-thread.
+
+  int exited; // 0 if thread is not dead, 1 if exited.
+  int detached; // 1 if this thread is detached, else 0.
+  CondVar exit_cv; // the condition variable of the thread.
+  int refcount; // counts the threads who are waiting this thread to exit.
+  rlnode ptcb_list_node; // the rlnode.
+
+} PTCB;
+
 /** @brief Thread stack size.
 
   The default thread stack size in TinyOS is 128 kbytes.
@@ -146,6 +166,11 @@ typedef struct thread_control_block {
 
   Per-core info in memory (basically scheduler-related). 
  */
+
+#define MAX_NUMBER_OF_QUEUES 16/*The number of scheduler's queues */
+#define BOOST_BOUNDARY 700 /* Every BOOST_BOUNDARY calls of yield boost up the priority of all threads to avoid starvation*/
+
+
 typedef struct core_control_block {
 	uint id; /**< @brief The core id */
 
@@ -171,6 +196,9 @@ extern CCB cctx[MAX_CORES];
   @returns a pointer to the TCB of the caller.
 */
 TCB* cur_thread();
+
+
+void boost_up();
 
 /** 
   @brief The current process.
