@@ -1,7 +1,7 @@
 
 # Minimal OS
 
-A minimal operating system built on top of a simple virtual machine for educational purposes. Based on [TinyOS v.3](https://github.com/vsamtuc/tinyos3) by the Technical University of Crete.
+A minimal operating system built on top of a simple virtual machine for educational purposes
 
 ## Features
 
