@@ -1,53 +1,55 @@
 
-# TinyOS v.3
+# Minimal OS
 
-TinyOS is a very small operating system, built on top of a simple-minded virtual machine, whose purpose is
-purely educational. It is not related in any way to the well-known operating system for wireless sensors,
-but since it was first conceived in 2003, there was a name collision that I have not yet resolved.
-This code (in its long history) has been used for many years to teach the Operating Systems course
-at the Technical University of Crete.
+A minimal operating system built on top of a simple virtual machine for educational purposes. Based on [TinyOS v.3](https://github.com/vsamtuc/tinyos3) by the Technical University of Crete.
 
-In its current incarnation, tinyos supports a multicore preemptive scheduler, serial terminal devices, and a
-unix like process model. It does not support (yet) memory management, block devices, or network devices. These
-extensions are planned for the future.
+## Features
 
-## Quick start
+- Multicore preemptive scheduler with priority scheduling and round-robin
+- Kernel-level threads (multithreading within processes)
+- Inter-process communication via pipes
+- Serial terminal devices
+- Unix-like process model (fork, exec, wait, exit)
+- Socket-based communication
 
-After downloading the code, just build it.
-```
-$ make
-```
-If all goes well, the code should build without warnings. Then, you can run your first instance of tinyos,
-a simulation of Dijkstra's Dining Philosophers.
-```
-$ ./mtask 1 0 5 5
-FMIN = 27    FMAX = 37
-*** Booting TinyOS
-[T] .  .  .  .      0 has arrived
-[E] .  .  .  .      0 is eating
-[T] .  .  .  .      0 is thinking
-[E] .  .  .  .      0 is eating
- E [T] .  .  .      1 has arrived
- E [H] .  .  .      1 waits hungry
- E  H [T] .  .      2 has arrived
-< more lines deleted >
+## Project Structure
+
+| File | Description |
+|------|-------------|
+| `kernel_sched.c/h` | Scheduler and thread context switching |
+| `kernel_threads.c` | Kernel thread creation, join, and lifecycle |
+| `kernel_pipe.c/h` | Pipe implementation for IPC |
+| `kernel_proc.c/h` | Process management (PCB, fork, exec, wait) |
+| `kernel_socket.c` | Socket layer |
+| `kernel_streams.c/h` | Stream and file descriptor management |
+| `kernel_dev.c/h` | Device driver framework |
+| `bios.c/h` | Hardware abstraction / virtual machine |
+| `tinyos.h` | Public system call API |
+
+## Quick Start
+
+```bash
+make
 ```
 
-Then, you are ready to start reading the documentation (you will need `doxygen` to build it)
+Run Dijkstra's Dining Philosophers simulation:
+
+```bash
+./mtask 1 0 5 5
 ```
+
+Build and view the documentation (requires `doxygen`):
+
+```bash
 make doc
+# Open doc/html/index.html in your browser
 ```
-Point your browser at file  `doc/html/index.html`.  Happy reading!
 
+## Build Dependencies
 
-### Build dependencies
-
-Tinyos is developed, and will probably only run on Linux (its bios.c file uses Linux-specific system 
-calls, in particular signal streams). Any recent (last few years) version of Linux should be sufficient.
-
-Working with the code, at the basic level, requires a recent GCC compiler (with support for C11). The
-standard packages `doxygen` and `valgrind` with their dependencies (e.g., `graphviz`) are also needed 
-for anything serious, as well as the GDB debugger.
+- **Platform**: Linux (uses Linux-specific system calls in `bios.c`)
+- **Compiler**: GCC with C11 support
+- **Tools**: `doxygen`, `valgrind`, `graphviz`, `gdb`
 
 
 
